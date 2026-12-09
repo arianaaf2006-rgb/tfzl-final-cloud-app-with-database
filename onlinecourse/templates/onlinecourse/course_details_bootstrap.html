@@ -12,6 +12,19 @@
         <p class="lead">{{ course.description }}</p>
         <hr>
 
+        <h3>Lecciones del Curso</h3>
+        {% for lesson in course.lesson_set.all %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h5 class="card-title">{{ lesson.title }}</h5>
+                    <p class="card-text">{{ lesson.content }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p>Aún no hay lecciones en este curso.</p>
+        {% endfor %}
+        <hr>
+
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }}">{{ message }}</div>
