@@ -1,8 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseRedirect
-from django.urls import reverse
 from .models import Course, Enrollment, Question, Choice, Submission
 
 def index(request):
@@ -30,11 +27,13 @@ def submit(request, course_id):
     
     if request.method == 'POST':
         submission = Submission.objects.create(enrollment=enrollment)
+        selected_choices = []
         for question in course.question_set.all():
             selected_choice_id = request.POST.get(f'question_{question.id}')
             if selected_choice_id:
                 choice = get_object_or_404(Choice, pk=selected_choice_id)
                 submission.choices.add(choice)
+                selected_choices.append(choice.id)
         submission.save()
         return redirect('show_exam_result', course_id, submission.id)
     
@@ -56,7 +55,7 @@ def show_exam_result(request, course_id, submission_id):
     
     grade = int((earned_score / total_score * 100) if total_score > 0 else 0)
     
-    return render(request, 'onlinecourse/exam_result.html', {
+    return render(request, 'onlinecourse/exam_result_bootstrap.html', {
         'course': course,
         'submission': submission,
         'grade': grade,
