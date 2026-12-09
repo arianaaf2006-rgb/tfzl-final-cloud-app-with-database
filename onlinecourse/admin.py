@@ -1,44 +1,30 @@
-from django.db import models
-from django.contrib.auth.models import User
+from django.contrib import admin
+from .models import Course, Lesson, Enrollment, Question, Choice, Submission
 
-# Create your models here.
+class LessonInline(admin.StackedInline):
+    model = Lesson
+    extra = 2
 
-class Course(models.Model):
-    name = models.CharField(max_length=200)
-    description = models.TextField()
-    date = models.DateField(auto_now_add=True)
+class CourseAdmin(admin.ModelAdmin):
+    inlines = [LessonInline]
 
-    def __str__(self):
-        return self.name
+class ChoiceInline(admin.TabularInline):
+    model = Choice
+    extra = 3
 
-class Enrollment(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)
-    date_enrolled = models.DateField(auto_now_add=True)
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = [ChoiceInline]
 
-    def __str__(self):
-        return f"{self.user.username} - {self.course.name}"
+class QuestionInline(admin.StackedInline):
+    model = Question
+    extra = 2
 
-class Question(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)
-    question_text = models.CharField(max_length=200)
-    grade = models.IntegerField(default=0)
+class LessonAdmin(admin.ModelAdmin):
+    list_display = ['title', 'course']
 
-    def __str__(self):
-        return self.question_text
-
-class Choice(models.Model):
-    question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    choice_text = models.CharField(max_length=200)
-    is_correct = models.BooleanField(default=False)
-
-    def __str__(self):
-        return self.choice_text
-
-class Submission(models.Model):
-    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
-    choice = models.ForeignKey(Choice, on_delete=models.CASCADE)
-    submission_time = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.enrollment.user.username} - {self.choice.question}"
+admin.site.register(Course, CourseAdmin)
+admin.site.register(Lesson, LessonAdmin)
+admin.site.register(Enrollment)
+admin.site.register(Question, QuestionAdmin)
+admin.site.register(Choice)
+admin.site.register(Submission)
